@@ -22,7 +22,7 @@
     .skins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
     .skin{padding:9px 6px;font-size:12px}
     .active{background:#2563eb;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe}
-    .play{width:100%;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7;padding:13px}
+    .mode2{width:100%;margin-top:8px;background:#1d4ed8;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe;padding:12px}.play{width:100%;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7;padding:13px}
     .hide{display:none}
     body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(8,25,55,.16),transparent 36%,rgba(5,20,42,.12))}
     .card{background:linear-gradient(145deg,#164e36,#123b50);border:4px solid #facc15;box-shadow:inset 0 -5px 0 #052e25,0 10px 28px rgba(0,0,0,.6)}
@@ -54,7 +54,7 @@
       <div class="holiday-tag">НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ</div><h2>🎅 Мопс и поезд: Новый год 🎄</h2>
       <p id="status">Прокатись по заснеженной крыше «Сапсана», собирай праздничные подарки и открывай скины!</p>
       <div class="skins" id="skins"></div>
-      <button type="button" class="play" id="play">Играть!</button>
+      <button type="button" class="play" id="play">Режим 1: По крыше</button><button type="button" class="mode2" id="express">🚂 Режим 2: Внутри Сапсана</button>
     </div>
   </div>
 
@@ -86,7 +86,7 @@
     let w = 0, h = 0, dpr = 1;
     let running = false, speed = 350, score = 0, scroll = 0, anim = 0, shake = 0;
     let pugY = 0, pugVy = 0, obstacles = [], coinItems = [], sparks = [], dust = [], spawnT = 0.9, coinT = 0.5;
-    let clouds = [];
+    let clouds = [];\n    let expressMode = false, expressFrame = 0, expressJump = 0, expressVy = 0, expressDistance = 0, expressGifts = 0, expressCollected = 0, expressNearTree = false, expressObstacles = [], expressGiftX = 0, expressLast = 0;
 
     function initClouds() {
       clouds = [];
@@ -246,7 +246,7 @@
     document.getElementById('jump').onclick = jump;
     document.getElementById('slow').onclick = () => { speed = Math.max(150, speed - 200); syncHud(); };
     document.getElementById('fast').onclick = () => { speed = Math.min(2500, speed + 200); syncHud(); };
-    document.getElementById('play').onclick = start;
+    document.getElementById('play').onclick = start;\n    document.getElementById('express').onclick = startExpress;
     c.addEventListener('pointerdown', jump);
 
     function drawCloud(x, y, s) {
@@ -470,7 +470,93 @@
       }
     }
 
-    let last = performance.now();
+
+    // Второй режим: бег по внутреннему коридору новогоднего Сапсана
+    function startExpress(){
+      running=false; expressMode=true; expressFrame=0; expressJump=0; expressVy=0;
+      expressDistance=0; expressGifts=0; expressCollected=0; expressNearTree=false;
+      expressObstacles=[]; expressGiftX=w+180; expressLast=performance.now();
+      document.getElementById('menu').classList.add('hide');
+      document.getElementById('jump').textContent='ПРЫЖОК / ПОДАРОК';
+      syncExpressHud(); requestAnimationFrame(loopExpress);
+    }
+    function syncExpressHud(){
+      document.getElementById('score').textContent=expressDistance;
+      document.getElementById('best').textContent=expressCollected;
+      document.getElementById('speed').textContent='ВНУТРИ';
+      document.getElementById('coins').textContent=expressGifts;
+    }
+    function expressAction(){
+      if(!expressMode)return;
+      if(expressNearTree){
+        if(expressGifts>0){expressGifts--;expressCollected++;expressNearTree=false;emitSparks(w*.78,h*.48,18,'#facc15');}
+        else {document.getElementById('status').textContent='Сначала собери подарок!';}
+      } else if(expressJump===0){expressVy=-590;}
+      syncExpressHud();
+    }
+    document.getElementById('jump').addEventListener('click',expressAction);
+    c.addEventListener('pointerdown',()=>{if(expressMode)expressAction();});
+    function loopExpress(now){
+      if(!expressMode)return;
+      const dt=Math.min(.045,(now-expressLast)/1000);expressLast=now;
+      expressFrame+=dt;expressDistance=Math.floor(expressFrame*12);
+      expressJump=Math.max(0,expressJump+expressVy*dt);expressVy+=1500*dt;
+      if(expressJump>0){expressJump=0;expressVy=0;}
+      if(expressFrame%1.35<dt){expressObstacles.push({x:w+50,done:false});}
+      expressObstacles.forEach(o=>o.x-=250*dt);
+      expressObstacles=expressObstacles.filter(o=>o.x>-40);
+      if(expressGiftX>w*.7)expressGiftX-=210*dt;
+      if(expressGiftX<0)expressGiftX=w+220;
+      if(expressGiftX<w*.29 && expressGiftX>w*.19){expressGifts++;expressGiftX=w+220;syncExpressHud();}
+      for(const o of expressObstacles){
+        if(!o.done && o.x<w*.29+34 && o.x>w*.2 && expressJump===0){
+          expressMode=false;showExpressEnd('Ты задел препятствие!');return;
+        }
+      }
+      expressNearTree=expressDistance>0 && expressDistance%95>75;
+      const g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0f2745');g.addColorStop(1,'#31536b');
+      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+      // Окна и праздничные гирлянды внутри вагона
+      ctx.fillStyle='#132b43';ctx.fillRect(0,0,w,h*.18);
+      for(let x=20;x<w;x+=Math.max(100,w/4)){
+        ctx.fillStyle='#7dd3fc';ctx.fillRect(x,45,Math.min(70,w/5),55);
+        ctx.fillStyle='#dbeafe';ctx.fillRect(x+5,50,Math.min(60,w/5-10),45);
+      }
+      ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,25);ctx.quadraticCurveTo(w/2,75,w,25);ctx.stroke();
+      for(let i=0;i<Math.ceil(w/30);i++){ctx.fillStyle=['#ef4444','#22c55e','#facc15','#38bdf8'][i%4];ctx.beginPath();ctx.arc(i*30+10,25+Math.sin(i/w*Math.PI)*28,4,0,7);ctx.fill();}
+      // Пол, стены и сиденья
+      ctx.fillStyle='#9a3412';ctx.fillRect(0,h*.72,w,h*.28);
+      ctx.fillStyle='#cbd5e1';ctx.fillRect(0,h*.68,w,h*.05);
+      for(let x=-(expressFrame*250%180);x<w+180;x+=180){
+        ctx.fillStyle='#1e40af';ctx.fillRect(x+30,h*.38,85,h*.25);
+        ctx.fillStyle='#60a5fa';ctx.fillRect(x+38,h*.4,69,h*.09);
+        ctx.fillStyle='#475569';ctx.fillRect(x+25,h*.62,95,12);
+      }
+      // Ёлка в конце вагона
+      const tx=w*.78,ty=h*.69;
+      ctx.fillStyle='#854d0e';ctx.fillRect(tx-7,ty-35,14,35);
+      for(let k=0;k<3;k++){ctx.fillStyle=['#166534','#15803d','#16a34a'][k];ctx.beginPath();ctx.moveTo(tx,ty-145+k*38);ctx.lineTo(tx-48+k*9,ty-55+k*34);ctx.lineTo(tx+48-k*9,ty-55+k*34);ctx.closePath();ctx.fill();}
+      ctx.fillStyle='#facc15';ctx.font='24px sans-serif';ctx.fillText('★',tx-12,ty-140);
+      for(let k=0;k<7;k++){ctx.fillStyle=['#ef4444','#facc15','#38bdf8'][k%3];ctx.fillRect(tx-35+(k%3)*24,ty-95+Math.floor(k/3)*28,8,8);}
+      // Препятствия на полу
+      expressObstacles.forEach(o=>{ctx.fillStyle='#b45309';ctx.fillRect(o.x,h*.61,34,h*.09);ctx.fillStyle='#fbbf24';ctx.fillRect(o.x+5,h*.61+5,24,7);});
+      // Подарок, который нужно подобрать
+      ctx.font='30px sans-serif';ctx.fillText('🎁',expressGiftX,h*.65);
+      // Бегущий мопс
+      const py=h*.68-expressJump;
+      ctx.font='54px sans-serif';ctx.fillText('🐶',w*.22,py);
+      ctx.font='bold 14px monospace';ctx.fillStyle='#fff';ctx.fillText('Подарки: '+expressGifts+'   Под ёлку: '+expressCollected,12, h*.23);
+      if(expressNearTree){ctx.fillStyle='#fef3c7';ctx.fillRect(w*.45,h*.79,w*.48,42);ctx.fillStyle='#7f1d1d';ctx.font='bold 13px monospace';ctx.fillText('ТАПНИ: ПОЛОЖИТЬ ПОДАРОК',w*.47,h*.79+26);}
+      syncExpressHud();requestAnimationFrame(loopExpress);
+    }
+    function showExpressEnd(message){
+      document.getElementById('status').textContent=message+' Подарков под ёлкой: '+expressCollected;
+      document.getElementById('play').textContent='Режим 1: По крыше';
+      document.getElementById('menu').classList.remove('hide');
+      document.getElementById('jump').textContent='ПРЫЖОК';
+      document.getElementById('express').textContent='🚂 Играть внутри Сапсана снова';
+    }
+\n    let last = performance.now();
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
