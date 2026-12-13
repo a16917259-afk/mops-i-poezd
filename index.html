@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Мопс и поезд 3D</title>
+  <title>Мопс и поезд: Новый год</title>
   <style>
     *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
     html,body{margin:0;height:100%;overflow:hidden;background:#0b132b;font-family:monospace;color:#fff}
@@ -24,6 +24,13 @@
     .active{background:#2563eb;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe}
     .play{width:100%;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7;padding:13px}
     .hide{display:none}
+    body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(8,25,55,.16),transparent 36%,rgba(5,20,42,.12))}
+    .card{background:linear-gradient(145deg,#164e36,#123b50);border:4px solid #facc15;box-shadow:inset 0 -5px 0 #052e25,0 10px 28px rgba(0,0,0,.6)}
+    .card h2{color:#fff7c2;text-shadow:2px 3px 0 #991b1b,0 0 14px #facc15}
+    .play{background:#b91c1c;border-color:#fecaca #7f1d1d #7f1d1d #fecaca}
+    .slot{border-color:#facc15;background:rgba(10,48,42,.88)}
+    .holiday-tag{color:#fde68a;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 8px}
+    .holiday-tag:before{content:"❄️ 🎄 "}
   </style>
 </head>
 <body>
@@ -44,10 +51,10 @@
 
   <div class="overlay" id="menu">
     <div class="card">
-      <h2>Мопс и поезд</h2>
-      <p id="status">Боковой 3D-вид на крышу «Сапсана», перегородки и до 2 500 км/ч.</p>
+      <div class="holiday-tag">НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ</div><h2>🎅 Мопс и поезд: Новый год 🎄</h2>
+      <p id="status">Прокатись по заснеженной крыше «Сапсана», собирай праздничные подарки и открывай скины!</p>
       <div class="skins" id="skins"></div>
-      <button type="button" class="play" id="play">Начать игру</button>
+      <button type="button" class="play" id="play">Играть!</button>
     </div>
   </div>
 
@@ -456,7 +463,7 @@
       ctx.fill();
 
       if (rx > 5) {
-        ctx.fillStyle = '#fef9c3';
+        ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
         ctx.ellipse(p.x - 1, p.y - 2, Math.max(2, rx - 5), 6, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -546,15 +553,24 @@
 
       const sx = w - 82, sy = 76;
       const sunGlow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 92);
-      sunGlow.addColorStop(0, 'rgba(254,249,195,.95)');
-      sunGlow.addColorStop(0.35, 'rgba(253,224,71,.35)');
-      sunGlow.addColorStop(1, 'rgba(253,224,71,0)');
+      sunGlow.addColorStop(0, 'rgba(219,234,254,.78)');
+      sunGlow.addColorStop(0.35, 'rgba(191,219,254,.25)');
+      sunGlow.addColorStop(1, 'rgba(191,219,254,0)');
       ctx.fillStyle = sunGlow;
       ctx.fillRect(sx - 92, sy - 92, 184, 184);
       ctx.fillStyle = '#fef9c3';
       ctx.beginPath();
-      ctx.arc(sx, sy, 17, 0, Math.PI * 2);
+      ctx.arc(sx, sy, 16, 0, Math.PI * 2);
       ctx.fill();
+      // Новогодняя гирлянда над заснеженным маршрутом
+      ctx.strokeStyle = 'rgba(15,23,42,.8)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 88); ctx.quadraticCurveTo(w*.5, 128, w, 88); ctx.stroke();
+      const bulbs=['#ef4444','#22c55e','#facc15','#38bdf8'];
+      for(let i=0;i<Math.ceil(w/28);i++){
+        const bx=i*28+10, by=88+Math.sin((bx/w)*Math.PI)*40;
+        ctx.fillStyle=bulbs[i%bulbs.length];ctx.shadowColor=bulbs[i%bulbs.length];ctx.shadowBlur=9;
+        ctx.beginPath();ctx.arc(bx,by,3.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+      }
 
       clouds.forEach(cl => {
         const cx = ((cl.x - scroll * 0.06) % (w + 220) + (w + 220)) % (w + 220) - 110;
@@ -646,6 +662,14 @@
         }
       }
 
+      // Падающий снег поверх всей сцены
+      for(let i=0;i<78;i++){
+        const fx=(i*97 + anim*(18+(i%5)*7))%(w+30)-15;
+        const fy=(i*53 + anim*(30+(i%7)*8))%(h+20)-10;
+        const r=1+(i%3)*.55;
+        ctx.fillStyle='rgba(255,255,255,.82)';
+        ctx.beginPath();ctx.arc(fx+Math.sin(anim+i)*5,fy,r,0,Math.PI*2);ctx.fill();
+      }
       ctx.restore();
       requestAnimationFrame(loop);
     }
