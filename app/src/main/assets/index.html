@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Мопс и поезд 3D: Новый год 2027 — версия 2.0</title>
+  <title>Мопс и поезд 3D: Новый год 2027 — версия 3.0</title>
   <style>
     *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
     html,body{margin:0;height:100%;overflow:hidden;background:#0b132b;font-family:monospace;color:#fff}
@@ -52,7 +52,7 @@
   <div class="overlay" id="menu">
     <div class="card">
       <h2>🎄 Мопс и поезд: Новый Год 🎄</h2>
-      <div class="version">ОБНОВЛЕНИЕ 2.0 · ЗИМА 2027</div>
+      <div class="version">ОБНОВЛЕНИЕ 3.0 · НОВОГОДНИЙ ЭКСПРЕСС</div>
       <p class="eventline">❄️ Новогодний экспресс · Сезон подарков открыт! ❄️</p>
       <p id="status">Зимний 3D-заезд по крыше «Сапсана» до 2 500 км/ч! Собирай подарки и открывай скины.</p>
 
@@ -65,6 +65,7 @@
       <button type="button" class="bonus" id="dailyBonus">🎁 Забрать новогодний подарок</button>
       <button type="button" class="play" id="play">🚂 Режим 1: Заезд по крыше</button>
       <button type="button" class="play" id="insidePlay" style="background:#0f766e;border-color:#99f6e4 #134e4a #134e4a #99f6e4">🎄 Режим 2: Новогодний экспресс внутри Сапсана</button>
+      <button type="button" class="play" id="challengePlay" style="background:#7c2d12;border-color:#fed7aa #431407 #431407 #fed7aa">🎅 Режим 3: Супердоставка — 5 подарков!</button>
     </div>
   </div>
 
@@ -130,7 +131,7 @@
 
     let w = 0, h = 0, dpr = 1;
     let gameMode = 'roof';
-    let insideDistance = 0, insideJumpY = 0, insideJumpV = 0, insideObstacles = [], insideGifts = [], giftsCollected = 0, giftsPlaced = 0, insideSpawn = 0, insideMessage = '';
+    let insideDistance = 0, insideJumpY = 0, insideJumpV = 0, insideObstacles = [], insideGifts = [], giftsCollected = 0, giftsPlaced = 0, insideGoal = 3, insideSpawn = 0, insideMessage = '';
     let running = false, speed = 350, score = 0, scroll = 0, anim = 0, shake = 0;
     let pugY = 0, pugVy = 0, obstacles = [], coinItems = [], sparks = [], dust = [], spawnT = 0.9, coinT = 0.5;
     let clouds = [], snowflakes = [];
@@ -280,14 +281,14 @@
       syncHud();
     }
 
-    function startInside() {
-      gameMode = 'inside'; document.getElementById('play').onclick = startInside; running = true; score = 0; speed = 420;
+    function startInside(goal = 3) {
+      gameMode = 'inside'; insideGoal = goal; document.getElementById('play').onclick = () => startInside(3); running = true; score = 0; speed = 420;
       insideDistance = 0; insideJumpY = 0; insideJumpV = 0;
       insideObstacles = []; insideGifts = []; giftsCollected = 0; giftsPlaced = 0;
-      insideSpawn = 0.7; insideTreeDone = false; insideMessage = 'Беги по вагону и собирай подарки!';
+      insideSpawn = 0.7; insideTreeDone = false; insideMessage = goal === 5 ? 'СУПЕРДОСТАВКА: собери и уложи 5 подарков!' : 'Беги по вагону и собирай подарки!';
       document.getElementById('menu').classList.add('hide');
       document.getElementById('jump').textContent = 'ПРЫЖОК / 🎁';
-      document.getElementById('status').textContent = 'Новогодний экспресс: доставь 3 подарка под ёлку!';
+      document.getElementById('status').textContent = goal === 5 ? 'Испытание Деда Мороза: доставь 5 подарков под ёлку!' : 'Новогодний экспресс: доставь 3 подарка под ёлку!';
       syncHud();
     }
 
@@ -323,7 +324,7 @@
           giftsCollected--; giftsPlaced++;
           insideMessage = `Подарок под ёлкой! ${giftsPlaced}/3`;
           emitSparks(w * 0.78, h * 0.58, 18, '#facc15');
-          if (giftsPlaced >= 3) { running = false; insideTreeDone = true; insideMessage = '🎉 Все подарки под ёлкой! Новогодняя доставка выполнена!'; document.getElementById('status').textContent = insideMessage; document.getElementById('play').textContent = '🚂 Играть снова'; document.getElementById('menu').classList.remove('hide'); }
+          if (giftsPlaced >= insideGoal) { running = false; insideTreeDone = true; insideMessage = '🎉 Все подарки под ёлкой! Новогодняя доставка выполнена!'; document.getElementById('status').textContent = insideMessage; document.getElementById('play').textContent = '🚂 Играть снова'; document.getElementById('menu').classList.remove('hide'); }
           syncHud(); return;
         }
         if (insideJumpY === 0) insideJumpV = -590;
@@ -339,7 +340,8 @@
     document.getElementById('slow').onclick = () => { speed = Math.max(150, speed - 200); syncHud(); };
     document.getElementById('fast').onclick = () => { speed = Math.min(2500, speed + 200); syncHud(); };
     document.getElementById('play').onclick = start;
-    document.getElementById('insidePlay').onclick = startInside;
+    document.getElementById('insidePlay').onclick = () => startInside(3);
+    document.getElementById('challengePlay').onclick = () => startInside(5);
 
     // Ежедневный подарок: 10 внутриигровых подарков один раз в день.
     document.getElementById('dailyBonus').onclick = () => {
@@ -661,7 +663,7 @@
       for(const o of insideObstacles){let z=Math.max(.15,1-o.x/Math.max(1,w+120));let x=w*.5+(o.x-w*.5)*z;let y=h*.79+z*38;let size=18+z*30;ctx.fillStyle=o.kind==='suitcase'?'#a16207':'#64748b';ctx.fillRect(x-size/2,y-size,size,size);ctx.fillStyle='#f8fafc';ctx.fillRect(x-size/2,y-size,size,5);}
       for(const g of insideGifts){let z=Math.max(.15,1-g.x/Math.max(1,w+100));let x=w*.5+(g.x-w*.5)*z;let y=h*.78+z*32;let size=10+z*16;ctx.fillStyle='#dc2626';ctx.fillRect(x-size/2,y-size,size,size);ctx.fillStyle='#facc15';ctx.fillRect(x-2,y-size,4,size);ctx.fillRect(x-size/2,y-size/2-2,size,4);}
       const py=h*.78-insideJumpY;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(w*.5,h*.83,35,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d6a56f';ctx.fillRect(w*.5-23,py-35,46,34);ctx.fillStyle='#3f2a22';ctx.fillRect(w*.5+3,py-50,28,28);ctx.fillStyle='#f8fafc';ctx.fillRect(w*.5+12,py-43,6,6);ctx.fillRect(w*.5+24,py-43,6,6);ctx.fillStyle='#ef4444';ctx.fillRect(w*.5-25,py-38,50,7);ctx.fillStyle='#991b1b';ctx.fillRect(w*.5-13,py-5,10,12);ctx.fillRect(w*.5+8,py-5,10,12);
-      if(insideDistance>1750){let tx=w*.78,ty=h*.58;ctx.fillStyle='#78350f';ctx.fillRect(tx-8,ty+36,16,30);for(let k=0;k<3;k++){ctx.fillStyle=['#166534','#15803d','#16a34a'][k];ctx.beginPath();ctx.moveTo(tx,ty-35+k*24);ctx.lineTo(tx-38+k*5,ty+25+k*18);ctx.lineTo(tx+38-k*5,ty+25+k*18);ctx.closePath();ctx.fill();}ctx.fillStyle='#facc15';ctx.font='28px sans-serif';ctx.fillText('★',tx-13,ty-30);ctx.font='20px sans-serif';ctx.fillText('🎁',tx-40,ty+72);ctx.fillText('🎁',tx+15,ty+72);ctx.fillStyle='#fff';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(`ПОДАРКИ ${giftsPlaced}/3`,tx,ty+108);ctx.textAlign='left';}
+      if(insideDistance>1750){let tx=w*.78,ty=h*.58;ctx.fillStyle='#78350f';ctx.fillRect(tx-8,ty+36,16,30);for(let k=0;k<3;k++){ctx.fillStyle=['#166534','#15803d','#16a34a'][k];ctx.beginPath();ctx.moveTo(tx,ty-35+k*24);ctx.lineTo(tx-38+k*5,ty+25+k*18);ctx.lineTo(tx+38-k*5,ty+25+k*18);ctx.closePath();ctx.fill();}ctx.fillStyle='#facc15';ctx.font='28px sans-serif';ctx.fillText('★',tx-13,ty-30);ctx.font='20px sans-serif';ctx.fillText('🎁',tx-40,ty+72);ctx.fillText('🎁',tx+15,ty+72);ctx.fillStyle='#fff';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(`ПОДАРКИ ${giftsPlaced}/${insideGoal}`,tx,ty+108);ctx.textAlign='left';}
       ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<35;i++){let x=(i*83+insideDistance*1.7)%Math.max(1,w),y=(i*47+insideDistance*.5)%Math.max(1,h*.43);ctx.fillRect(x,y,2,2);}
       ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText(insideMessage || 'БЕГИ ПО НОВОГОДНЕМУ САПСАНУ',w/2,h*.09);ctx.font='13px monospace';ctx.fillText('ПРЫЖОК — кнопка снизу · У ЁЛКИ — НАЖМИ, ЧТОБЫ ПОЛОЖИТЬ ПОДАРОК',w/2,h*.13);ctx.textAlign='left';
     }
