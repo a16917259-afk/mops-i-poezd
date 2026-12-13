@@ -10,3 +10,5 @@ GitHub Actions автоматически собирает APK при каждо
 
 
 Сборка APK запускается автоматически при обновлении main.
+
+APK build trigger check.
