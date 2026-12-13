@@ -3,34 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-  <title>Мопс и поезд: Новый год — версия 2.0</title>
+  <title>Мопс и поезд 3D: Новый год 2027 — версия 2.0</title>
   <style>
     *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:manipulation}
     html,body{margin:0;height:100%;overflow:hidden;background:#0b132b;font-family:monospace;color:#fff}
     canvas{display:block;width:100vw;height:100vh}
     .hud{position:fixed;top:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
-    .slot{background:rgba(15,23,42,.82);border:3px solid #cbd5e1;box-shadow:inset 0 -3px 0 #020617,0 4px 0 rgba(0,0,0,.35);padding:6px 10px;font-size:13px;text-shadow:2px 2px 0 #000}
+    .slot{background:rgba(15,23,42,.86);border:3px solid #cbd5e1;box-shadow:inset 0 -3px 0 #020617,0 4px 0 rgba(0,0,0,.35);padding:6px 10px;font-size:13px;text-shadow:2px 2px 0 #000}
     .controls{position:fixed;bottom:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:end;gap:10px;z-index:2}
     .row{display:flex;gap:8px}
-    button{font:bold 15px monospace;color:#fff;text-shadow:2px 2px 0 #000;background:#64748b;border:3px solid #f1f5f9;border-bottom-color:#1e293b;border-right-color:#1e293b;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+    button{font:bold 15px monospace;color:#fff;text-shadow:2px 2px 0 #000;background:#64748b;border:3px solid #f1f5f9;border-bottom-color:#1e293b;border-right-color:#1e293b;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.35);cursor:pointer}
     button:active{transform:translateY(2px)}
     .jump{padding:16px 24px;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7}
-    .overlay{position:fixed;inset:0;background:rgba(9,13,22,.72);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
-    .card{width:min(368px,100%);background:#334155;border:4px solid #e2e8f0;box-shadow:inset 0 -5px 0 #0f172a,0 10px 28px rgba(0,0,0,.5);padding:16px;text-align:center}
-    .card h2{margin:0 0 8px;font-size:22px;text-shadow:2px 2px 0 #000}
-    .card p{margin:0 0 10px;font-size:13px;color:#e2e8f0}
-    .skins{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-    .skin{padding:9px 6px;font-size:12px}
-    .active{background:#2563eb;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe}
-    .mode2{width:100%;margin-top:8px;background:#1d4ed8;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe;padding:12px}.play{width:100%;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7;padding:13px}
-    .hide{display:none}
-    body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:linear-gradient(180deg,rgba(8,25,55,.16),transparent 36%,rgba(5,20,42,.12))}
-    .card{background:linear-gradient(145deg,#164e36,#123b50);border:4px solid #facc15;box-shadow:inset 0 -5px 0 #052e25,0 10px 28px rgba(0,0,0,.6)}
-    .card h2{color:#fff7c2;text-shadow:2px 3px 0 #991b1b,0 0 14px #facc15}
-    .play{background:#b91c1c;border-color:#fecaca #7f1d1d #7f1d1d #fecaca}
-    .slot{border-color:#facc15;background:rgba(10,48,42,.88)}
-    .holiday-tag{color:#fde68a;font-weight:bold;font-size:12px;letter-spacing:1px;margin:0 0 8px}
-    .holiday-tag:before{content:"❄️ 🎄 "}
+    .overlay{position:fixed;inset:0;background:rgba(9,13,22,.74);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10;overflow-y:auto}
+    .card{width:min(390px,100%);max-height:92vh;overflow-y:auto;background:#1e293b;border:4px solid #ffd166;box-shadow:inset 0 -5px 0 #0f172a,0 10px 28px rgba(0,0,0,.55);padding:16px;text-align:center}
+    .card h2{margin:0 0 6px;font-size:21px;color:#ffd166;text-shadow:2px 2px 0 #000}
+    .version{display:inline-block;margin:0 auto 9px;padding:4px 9px;border:2px solid #86efac;background:#14532d;color:#dcfce7;font-size:11px;font-weight:bold;letter-spacing:1px}
+    .bonus{width:100%;margin:0 0 8px;background:#7c2d12;border-color:#fed7aa #431407 #431407 #fed7aa;font-size:13px}
+    .eventline{color:#fde68a!important;font-weight:bold}
+    .card p{margin:0 0 10px;font-size:12.5px;color:#e2e8f0;line-height:1.35}
+    .section-title{font-size:12px;color:#93c5fd;text-align:left;margin:8px 0 4px;font-weight:bold;text-shadow:1px 1px 0 #000}
+    .section-title.ny{color:#ffd166}
+    .skins{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 10px}
+    .skin{padding:9px 6px;font-size:11.5px;line-height:1.25}
+    .skin.ny-btn{background:#991b1b;border-color:#fecaca #450a0a #450a0a #fecaca}
+    .skin.ny-btn2{background:#0f766e;border-color:#99f6e4 #134e4a #134e4a #99f6e4}
+    .active{background:#2563eb !important;border-color:#bfdbfe #1e3a8a #1e3a8a #bfdbfe !important}
+    .play{width:100%;background:#4d9a2a;border-color:#dcfce7 #14532d #14532d #dcfce7;padding:13px;font-size:16px;margin-top:4px}
+    .hide{display:none !important}
   </style>
 </head>
 <body>
@@ -38,7 +38,7 @@
 
   <div class="hud">
     <div class="slot">СЧЁТ <b id="score">0</b> · РЕКОРД <b id="best">0</b></div>
-    <div class="slot"><b id="speed">350</b> КМ/Ч · МОНЕТЫ <b id="coins">0</b></div>
+    <div class="slot"><b id="speed">350</b> КМ/Ч · 🎁 <b id="coins">0</b></div>
   </div>
 
   <div class="controls">
@@ -46,26 +46,57 @@
       <button type="button" id="slow">-200</button>
       <button type="button" id="fast">+200</button>
     </div>
-    <button type="button" class="jump" id="jump">ПРЫЖОК</button>
+    <button type="button" id="jump">ПРЫЖОК</button>
   </div>
 
   <div class="overlay" id="menu">
     <div class="card">
-      <div class="holiday-tag">НОВОГОДНЕЕ ПРИКЛЮЧЕНИЕ · V2.0</div><h2>🎅 Мопс и поезд: Новый год 🎄</h2>
-      <p id="status">Прокатись по заснеженной крыше «Сапсана», собирай праздничные подарки и открывай скины!</p>
-      <div class="skins" id="skins"></div>
-      <button type="button" class="play" id="play">Режим 1: По крыше</button><button type="button" class="mode2" id="express">🚂 Режим 2: Внутри Сапсана</button>
+      <h2>🎄 Мопс и поезд: Новый Год 🎄</h2>
+      <div class="version">ОБНОВЛЕНИЕ 2.0 · ЗИМА 2027</div>
+      <p class="eventline">❄️ Новогодний экспресс · Сезон подарков открыт! ❄️</p>
+      <p id="status">Зимний 3D-заезд по крыше «Сапсана» до 2 500 км/ч! Собирай подарки и открывай скины.</p>
+
+      <div class="section-title">Персонажи:</div>
+      <div class="skins" id="skinsBase"></div>
+
+      <div class="section-title ny">🎄 НОВОГОДНИЕ СКИНЫ (NEW):</div>
+      <div class="skins" id="skinsNy"></div>
+
+      <button type="button" class="bonus" id="dailyBonus">🎁 Забрать новогодний подарок</button>
+      <button type="button" class="play" id="play">🚂 Режим 1: Заезд по крыше</button>
+      <button type="button" class="play" id="insidePlay" style="background:#0f766e;border-color:#99f6e4 #134e4a #134e4a #99f6e4">🎄 Режим 2: Новогодний экспресс внутри Сапсана</button>
+    </div>
+  </div>
+
+  <div class="overlay hide" id="updateModal" style="z-index:20">
+    <div class="card">
+      <h2>🎄 Доступно новое обновление!</h2>
+      <p>Новогодний ивент завершён! Нужно скачать новое обновление игры.</p>
+      <button type="button" class="play" id="updateBtn">Скачать обновление</button>
     </div>
   </div>
 
   <script>
+
+    // Build: Winter 2027 / v2.0
     const c = document.getElementById('c'), ctx = c.getContext('2d');
-    const SKINS = [
+
+    const BASE_SKINS = [
       { id: 'classic', name: 'Классика', cost: 0, fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#dc2626', hat: null },
-      { id: 'driver', name: 'Машинист', cost: 15, fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#1d4ed8', hat: '#b91c1c', hatTop: '#ef4444', visor: '#0f172a', badge: '#facc15' },
-      { id: 'astro', name: 'Космос', cost: 35, fur: '#e2e8f0', top: '#f8fafc', shade: '#94a3b8', belly: '#ffffff', mask: '#1e293b', collar: '#f97316', hat: '#0284c7', hatTop: '#38bdf8', visor: '#bae6fd', badge: '#f43f5e' },
-      { id: 'cyber', name: 'Кибермопс', cost: 60, fur: '#475569', top: '#64748b', shade: '#1e293b', belly: '#94a3b8', mask: '#09090b', collar: '#22c55e', hat: '#15803d', hatTop: '#22c55e', visor: '#86efac', badge: '#38bdf8' }
+      { id: 'lololoshka', name: '🧣 Лололошка', cost: 0, fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#0284c7', scarf: '#38bdf8', hat: '#1e293b', hatTop: '#334155', visor: '#0ea5e9', badge: '#38bdf8' },
+      { id: 'a4', name: '📄 А4', cost: 15, fur: '#f3d5a5', top: '#fde68a', shade: '#ca8a04', belly: '#fef3c7', mask: '#27272a', collar: '#ec4899', hat: '#eab308', hatTop: '#facc15', visor: '#ec4899', badge: '#ffffff' },
+      { id: 'fixplay', name: '🎮 Фиксплей', cost: 25, fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#16a34a', hat: '#15803d', hatTop: '#22c55e', visor: '#052e16', badge: '#facc15' },
+      { id: 'driver', name: 'Машинист', cost: 35, fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#1d4ed8', hat: '#b91c1c', hatTop: '#ef4444', visor: '#0f172a', badge: '#facc15' },
+      { id: 'cyber', name: 'Кибермопс', cost: 60, fur: '#475569', top: '#64748b', shade: '#1e293b', belly: '#94a3b8', mask: '#09090b', collar: '#22c55e', hat: '#15803d', hatTop: '#22c55e', visor: '#86efac', badge: '#38bdf8' },
+      { id: 'astronaut', name: '🚀 Космонавт', cost: 0, fur: '#dbeafe', top: '#f8fafc', shade: '#94a3b8', belly: '#ffffff', mask: '#1e293b', collar: '#2563eb', astronaut: true, badge: '#facc15' }
     ];
+
+    const NY_SKINS = [
+      { id: 'skin_ny_lololoshka', name: '🎅 Новогодний Лололошка', cost: 0, nyStyle: 'ny-btn', fur: '#e2bc8a', top: '#f0cfa3', shade: '#b58652', belly: '#f5dec0', mask: '#27272a', collar: '#38bdf8', scarf: '#e0f2fe', hat: '#dc2626', hatTop: '#ef4444', hatTrim: '#ffffff', pompom: '#ffffff', badge: '#38bdf8' },
+      { id: 'skin_ny_fixplay', name: '⛄ Зимний Фиксплей', cost: 0, nyStyle: 'ny-btn2', fur: '#f1f5f9', top: '#ffffff', shade: '#94a3b8', belly: '#ffffff', mask: '#1e293b', collar: '#10b981', scarf: '#ef4444', hat: '#0d9488', hatTop: '#2dd4bf', hatTrim: '#f8fafc', pompom: '#fde047', badge: '#22c55e' }
+    ];
+
+    const ALL_SKINS = [...BASE_SKINS, ...NY_SKINS];
 
     function readStore(k, fallback) {
       try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -76,18 +107,46 @@
 
     let coins = +readStore('mp_coins', 0) || 0;
     let best = +readStore('mp_best', 0) || 0;
-    let owned = ['classic'];
+    let owned = ['classic', 'lololoshka', 'skin_ny_lololoshka', 'skin_ny_fixplay'];
     try {
-      const parsed = JSON.parse(readStore('mp_owned', '["classic"]'));
-      if (Array.isArray(parsed) && parsed.length) owned = parsed;
+      const parsed = JSON.parse(readStore('mp_owned', '[]'));
+      if (Array.isArray(parsed)) {
+        owned = Array.from(new Set([...owned, ...parsed]));
+      }
     } catch (e) {}
-    let activeSkin = readStore('mp_skin', 'classic');
+    let activeSkin = readStore('mp_skin', 'skin_ny_lololoshka');
+    if (!ALL_SKINS.some(s => s.id === activeSkin)) activeSkin = 'skin_ny_lololoshka';
+
+    // Проверка даты окончания новогоднего ивента (5 января 2027)
+    (function checkUpdateDate() {
+      const targetDate = new Date(2027, 0, 5, 0, 0, 0);
+      if (new Date() >= targetDate) {
+        const status = document.getElementById('status');
+        status.textContent = 'Новогодний сезон завершён, но зимняя поездка и все открытые скины остаются доступны!';
+        document.getElementById('dailyBonus').disabled = true;
+        document.getElementById('dailyBonus').textContent = '🎁 Новогодний бонус завершён';
+      }
+    })();
 
     let w = 0, h = 0, dpr = 1;
+    let gameMode = 'roof';
+    let insideDistance = 0, insideJumpY = 0, insideJumpV = 0, insideObstacles = [], insideGifts = [], giftsCollected = 0, giftsPlaced = 0, insideSpawn = 0, insideMessage = '';
     let running = false, speed = 350, score = 0, scroll = 0, anim = 0, shake = 0;
     let pugY = 0, pugVy = 0, obstacles = [], coinItems = [], sparks = [], dust = [], spawnT = 0.9, coinT = 0.5;
-    let clouds = [];
-    let expressMode = false, expressFrame = 0, expressJump = 0, expressVy = 0, expressDistance = 0, expressGifts = 0, expressCollected = 0, expressNearTree = false, expressObstacles = [], expressGiftX = 0, expressTreeX = 0, expressLast = 0;
+    let clouds = [], snowflakes = [];
+
+    function initSnow() {
+      snowflakes = [];
+      for (let i = 0; i < 85; i++) {
+        snowflakes.push({
+          x: Math.random() * (w || 400),
+          y: Math.random() * (h || 800),
+          r: 2 + Math.random() * 3.5,
+          vy: 55 + Math.random() * 115,
+          vx: -25 - Math.random() * 45
+        });
+      }
+    }
 
     function initClouds() {
       clouds = [];
@@ -111,6 +170,7 @@
     addEventListener('resize', resize);
     resize();
     initClouds();
+    initSnow();
 
     const roofY = () => Math.round(h * 0.67);
     const roofDepth = () => Math.max(30, Math.min(44, Math.round(h * 0.052)));
@@ -180,15 +240,15 @@
       writeStore('mp_skin', activeSkin);
     };
 
-    function renderSkins() {
-      const box = document.getElementById('skins');
+    function renderSkinGroup(containerId, list) {
+      const box = document.getElementById(containerId);
       box.innerHTML = '';
-      SKINS.forEach(s => {
+      list.forEach(s => {
         const b = document.createElement('button');
         b.type = 'button';
         const has = owned.includes(s.id);
-        b.className = 'skin' + (activeSkin === s.id ? ' active' : '');
-        b.textContent = activeSkin === s.id ? `${s.name} ✓` : has ? s.name : `${s.name} · ${s.cost}`;
+        b.className = 'skin' + (s.nyStyle ? ' ' + s.nyStyle : '') + (activeSkin === s.id ? ' active' : '');
+        b.textContent = activeSkin === s.id ? `${s.name} ✓` : has ? s.name : `${s.name} · 🎁${s.cost}`;
         b.onclick = () => {
           if (has) activeSkin = s.id;
           else if (coins >= s.cost) { coins -= s.cost; owned.push(s.id); activeSkin = s.id; }
@@ -196,6 +256,11 @@
         };
         box.appendChild(b);
       });
+    }
+
+    function renderSkins() {
+      renderSkinGroup('skinsBase', BASE_SKINS);
+      renderSkinGroup('skinsNy', NY_SKINS);
     }
 
     function syncHud() {
@@ -206,9 +271,23 @@
     }
 
     function start() {
+      gameMode = 'roof';
+      document.getElementById('play').onclick = start;
+      document.getElementById('jump').textContent = 'ПРЫЖОК';
       running = true; score = 0; speed = 350; pugY = 0; pugVy = 0; shake = 0;
       obstacles = []; coinItems = []; sparks = []; dust = []; spawnT = 0.85; coinT = 0.45;
       document.getElementById('menu').classList.add('hide');
+      syncHud();
+    }
+
+    function startInside() {
+      gameMode = 'inside'; document.getElementById('play').onclick = startInside; running = true; score = 0; speed = 420;
+      insideDistance = 0; insideJumpY = 0; insideJumpV = 0;
+      insideObstacles = []; insideGifts = []; giftsCollected = 0; giftsPlaced = 0;
+      insideSpawn = 0.7; insideTreeDone = false; insideMessage = 'Беги по вагону и собирай подарки!';
+      document.getElementById('menu').classList.add('hide');
+      document.getElementById('jump').textContent = 'ПРЫЖОК / 🎁';
+      document.getElementById('status').textContent = 'Новогодний экспресс: доставь 3 подарка под ёлку!';
       syncHud();
     }
 
@@ -219,9 +298,9 @@
       if (isRecord) best = finalScore;
       save(); syncHud(); renderSkins();
       document.getElementById('status').textContent = isRecord
-        ? `Новый рекорд: ${finalScore}!`
+        ? `🎉 Новый рекорд: ${finalScore}!`
         : `Счёт: ${finalScore}. Рекорд: ${Math.floor(best)}.`;
-      document.getElementById('play').textContent = 'Начать заново';
+      document.getElementById('play').textContent = '🚂 Поехали снова!';
       document.getElementById('menu').classList.remove('hide');
     }
 
@@ -238,25 +317,57 @@
     }
 
     function jump() {
-      if (!running || pugY !== 0) return;
+      if (!running) return;
+      if (gameMode === 'inside') {
+        if (insideDistance > 1750 && insideDistance < 2400 && giftsCollected > 0) {
+          giftsCollected--; giftsPlaced++;
+          insideMessage = `Подарок под ёлкой! ${giftsPlaced}/3`;
+          emitSparks(w * 0.78, h * 0.58, 18, '#facc15');
+          if (giftsPlaced >= 3) { running = false; insideTreeDone = true; insideMessage = '🎉 Все подарки под ёлкой! Новогодняя доставка выполнена!'; document.getElementById('status').textContent = insideMessage; document.getElementById('play').textContent = '🚂 Играть снова'; document.getElementById('menu').classList.remove('hide'); }
+          syncHud(); return;
+        }
+        if (insideJumpY === 0) insideJumpV = -590;
+        return;
+      }
+      if (pugY !== 0) return;
       pugVy = -660;
       const p = proj(Math.round(w * 0.22) + 14, roofY(), 18);
-      emitSparks(p.x, p.y, 8, '#fde68a');
+      emitSparks(p.x, p.y, 8, '#ffffff');
     }
 
     document.getElementById('jump').onclick = jump;
     document.getElementById('slow').onclick = () => { speed = Math.max(150, speed - 200); syncHud(); };
     document.getElementById('fast').onclick = () => { speed = Math.min(2500, speed + 200); syncHud(); };
     document.getElementById('play').onclick = start;
-    document.getElementById('express').onclick = startExpress;
+    document.getElementById('insidePlay').onclick = startInside;
+
+    // Ежедневный подарок: 10 внутриигровых подарков один раз в день.
+    document.getElementById('dailyBonus').onclick = () => {
+      const today = new Date().toLocaleDateString('sv-SE');
+      const lastBonus = readStore('mp_daily_bonus', '');
+      const button = document.getElementById('dailyBonus');
+      if (lastBonus === today) {
+        button.textContent = '🎁 Возвращайся завтра за подарком';
+        return;
+      }
+      coins += 10;
+      writeStore('mp_daily_bonus', today);
+      save();
+      syncHud();
+      button.textContent = '🎉 Получено: +10 подарков!';
+      emitSparks(w * 0.5, h * 0.42, 24, '#facc15');
+    };
     c.addEventListener('pointerdown', jump);
+    addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') jump();
+    });
 
     function drawCloud(x, y, s) {
-      ctx.fillStyle = 'rgba(255,255,255,.32)';
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
       ctx.beginPath();
       ctx.ellipse(x + 42 * s, y + 18 * s, 44 * s, 11 * s, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = '#e2e8f0';
       ctx.beginPath();
       ctx.ellipse(x + 28 * s, y + 11 * s, 26 * s, 13 * s, 0, 0, Math.PI * 2);
       ctx.ellipse(x + 52 * s, y + 8 * s, 22 * s, 14 * s, 0, 0, Math.PI * 2);
@@ -268,30 +379,32 @@
       const d = roofDepth();
       const backY = ry - d * 0.44;
 
+      // Заснеженная крыша вагона
       const topGrad = ctx.createLinearGradient(0, backY, 0, ry);
-      topGrad.addColorStop(0, '#94a3b8');
-      topGrad.addColorStop(0.45, '#e2e8f0');
-      topGrad.addColorStop(0.85, '#f8fafc');
-      topGrad.addColorStop(1, '#cbd5e1');
+      topGrad.addColorStop(0, '#cbd5e1');
+      topGrad.addColorStop(0.45, '#f1f5f9');
+      topGrad.addColorStop(0.85, '#ffffff');
+      topGrad.addColorStop(1, '#e2e8f0');
       ctx.fillStyle = topGrad;
       ctx.fillRect(0, backY, w, ry - backY);
 
       ctx.fillStyle = '#94a3b8';
       ctx.fillRect(0, backY + 3, w, 5);
-      ctx.fillStyle = '#cbd5e1';
+      ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, backY + 1, w, 3);
 
-      ctx.fillStyle = 'rgba(71,85,105,.38)';
+      ctx.fillStyle = 'rgba(148,163,184,.35)';
       ctx.fillRect(0, ry - 13, w, 9);
-      ctx.fillStyle = 'rgba(241,245,249,.45)';
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
       for (let x = -(scroll % 44); x < w + 44; x += 44) {
         ctx.fillRect(x, ry - 10, 18, 2);
       }
 
+      // Карниз со снегом и новогодней гирляндой
       ctx.fillStyle = '#64748b';
       ctx.fillRect(0, ry, w, 6);
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, ry + 6, w, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, ry + 5, w, 4);
 
       const sideGrad = ctx.createLinearGradient(0, ry + 6, 0, h);
       sideGrad.addColorStop(0, '#f8fafc');
@@ -299,7 +412,28 @@
       sideGrad.addColorStop(0.75, '#dbeafe');
       sideGrad.addColorStop(1, '#94a3b8');
       ctx.fillStyle = sideGrad;
-      ctx.fillRect(0, ry + 6, w, h - ry - 6);
+      ctx.fillRect(0, ry + 8, w, h - ry - 8);
+
+      // Новогодняя гирлянда вдоль борта поезда
+      const garlandColors = ['#ef4444', '#facc15', '#22c55e', '#38bdf8'];
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      for (let x = -(scroll % 64) - 64; x < w + 64; x += 64) {
+        ctx.moveTo(x, ry + 9);
+        ctx.quadraticCurveTo(x + 32, ry + 22, x + 64, ry + 9);
+      }
+      ctx.stroke();
+
+      let bulbIdx = Math.floor(scroll / 32);
+      for (let x = -(scroll % 32) - 32; x < w + 32; x += 32, bulbIdx++) {
+        const col = garlandColors[Math.abs(bulbIdx) % garlandColors.length];
+        const by = ry + 15 + ((bulbIdx % 2) * 3);
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(x, by, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
       ctx.fillStyle = '#991b1b';
       ctx.fillRect(0, ry + 26, w, 2);
@@ -346,15 +480,15 @@
         for (let wx = x + 52; wx < x + 314; wx += 64) {
           ctx.fillStyle = '#0f172a';
           ctx.fillRect(wx, ry + 62, 50, 32);
-          ctx.fillStyle = '#475569';
-          ctx.fillRect(wx + 2, ry + 64, 46, 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(wx + 2, ry + 63, 46, 3);
           const wg = ctx.createLinearGradient(wx, ry + 66, wx + 46, ry + 92);
-          wg.addColorStop(0, '#0ea5e9');
-          wg.addColorStop(0.5, '#1e3a8a');
-          wg.addColorStop(1, '#020617');
+          wg.addColorStop(0, '#fef08a');
+          wg.addColorStop(0.5, '#f59e0b');
+          wg.addColorStop(1, '#78350f');
           ctx.fillStyle = wg;
           ctx.fillRect(wx + 4, ry + 67, 42, 23);
-          ctx.fillStyle = 'rgba(224,242,254,.55)';
+          ctx.fillStyle = 'rgba(255,255,255,.55)';
           ctx.fillRect(wx + 7, ry + 69, 17, 5);
           ctx.fillRect(wx + 7, ry + 76, 9, 4);
         }
@@ -376,7 +510,8 @@
 
       if (o.kind === 'hatch') {
         drawBox3D(o.x, ry, o.w, o.h - 6, z0, z1, '#475569', '#64748b', '#334155', '#0f172a');
-        drawBox3D(o.x - 3, ry - o.h + 7, o.w + 6, 7, z0 - 2, z1 + 2, '#cbd5e1', '#f8fafc', '#94a3b8', '#0f172a');
+        // Снежная шапка на люке
+        drawBox3D(o.x - 3, ry - o.h + 7, o.w + 6, 7, z0 - 2, z1 + 2, '#f8fafc', '#ffffff', '#cbd5e1', '#0f172a');
         const stripe = proj(o.x + 5, ry - o.h + 15, z0);
         ctx.fillStyle = '#ef4444';
         ctx.fillRect(stripe.x, stripe.y, o.w - 10, 5);
@@ -395,7 +530,7 @@
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 2;
         ctx.stroke();
-        drawBox3D(o.x - 2, ry - o.h + 6, o.w + 4, 6, z0, z1, '#cbd5e1', '#f8fafc', '#64748b', '#0f172a');
+        drawBox3D(o.x - 2, ry - o.h + 6, o.w + 4, 6, z0, z1, '#f8fafc', '#ffffff', '#cbd5e1', '#0f172a');
       }
     }
 
@@ -419,6 +554,13 @@
       drawBox3D(x - 7, by - 19, 8, 9, z0 + 4, z1 - 4, skin.shade, skin.top, '#78350f', '#18181b');
       drawBox3D(x, by - 8, 35, 24, z0, z1, skin.fur, skin.top, skin.shade, '#18181b');
       drawBox3D(x + 20, by - 8, 6, 24, z0 - 0.5, z1 + 0.5, skin.collar, skin.collar, '#0f172a');
+
+      // Шарф (для Лололошки и новогодних скинов)
+      if (skin.scarf) {
+        drawBox3D(x + 18, by - 9, 8, 25, z0 - 1, z1 + 1, skin.scarf, skin.scarf, '#0284c7', '#0f172a');
+        drawBox3D(x + 8, by - 16, 12, 6, z0 - 1.5, z0 + 2, skin.scarf, skin.scarf, '#0284c7');
+      }
+
       drawBox3D(x + 3 + stride * 0.6, by, 8, 11, z0 - 1, z0 + 5, skin.fur, skin.top, skin.shade, '#18181b');
       drawBox3D(x + 24 - stride * 0.6, by, 8, 11, z0 - 1, z0 + 5, skin.fur, skin.top, skin.shade, '#18181b');
       drawBox3D(x + 16, by - 22, 26, 24, z0 - 1, z1 + 1, skin.fur, skin.top, skin.shade, '#18181b');
@@ -436,10 +578,52 @@
       ctx.fillStyle = '#fb7185';
       ctx.fillRect(face.x + 7, face.y - 1 + Math.sin(anim * 14) * 1, 5, 4);
 
+      // Космический шлем: прозрачный купол оставляет мордочку мопса видимой.
+      if (skin.astronaut) {
+        const helmet = proj(x + 29, by - 29, z1 + 3);
+        ctx.save();
+        ctx.fillStyle = 'rgba(125, 211, 252, 0.22)';
+        ctx.strokeStyle = '#e0f2fe';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(helmet.x + 1, helmet.y - 1, 27, 29, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(helmet.x + 15, helmet.y - 27);
+        ctx.lineTo(helmet.x + 20, helmet.y - 39);
+        ctx.stroke();
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(helmet.x + 20, helmet.y - 40, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        // Эмблема планеты на скафандре.
+        const patch = proj(x + 12, by - 15, z1 + 2);
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.arc(patch.x, patch.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(patch.x - 2, patch.y - 1, 4, 2);
+      }
+
       if (skin.hat) {
-        drawBox3D(x + 15, by - 46, 28, 7, z0 - 1, z1 + 1, skin.hat, skin.hatTop || skin.hat, '#0f172a', '#0f172a');
-        if (skin.visor) {
-          drawBox3D(x + 28, by - 42, 16, 4, z0, z1, skin.visor, skin.visor, '#0f172a');
+        if (skin.hatTrim) {
+          // Новогодний колпак Санты / зимняя шапка с мехом и помпоном
+          drawBox3D(x + 14, by - 45, 29, 5, z0 - 1.5, z1 + 1.5, skin.hatTrim, '#ffffff', '#cbd5e1', '#0f172a');
+          drawBox3D(x + 17, by - 50, 22, 8, z0 - 0.5, z1 + 0.5, skin.hat, skin.hatTop || skin.hat, '#7f1d1d', '#0f172a');
+          drawBox3D(x + 12, by - 56, 13, 7, z0 + 1, z1 - 1, skin.hat, skin.hatTop || skin.hat, '#7f1d1d', '#0f172a');
+          if (skin.pompom) {
+            drawBox3D(x + 7, by - 54, 7, 7, z0 + 2, z1 - 2, skin.pompom, '#ffffff', '#cbd5e1', '#0f172a');
+          }
+        } else {
+          drawBox3D(x + 15, by - 46, 28, 7, z0 - 1, z1 + 1, skin.hat, skin.hatTop || skin.hat, '#0f172a', '#0f172a');
+          if (skin.visor) {
+            drawBox3D(x + 28, by - 42, 16, 4, z0, z1, skin.visor, skin.visor, '#0f172a');
+          }
         }
         if (skin.badge) {
           const bp = proj(x + 27, by - 47, z0 - 1);
@@ -449,175 +633,60 @@
       }
     }
 
-    function drawCoin3D(m) {
-      const p = proj(m.x, m.y, 18);
-      const spin = Math.cos(anim * 5 + m.x * 0.02);
-      const rx = Math.max(4, Math.round(11 * Math.abs(spin)));
-
-      ctx.fillStyle = '#a16207';
-      ctx.beginPath();
-      ctx.ellipse(p.x + (spin >= 0 ? 3 : -3), p.y, rx, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#facc15';
-      ctx.beginPath();
-      ctx.ellipse(p.x, p.y, rx, 11, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (rx > 5) {
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath();
-        ctx.ellipse(p.x - 1, p.y - 2, Math.max(2, rx - 5), 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-
-    // Режим 2: новогодний вагон Сапсана — сбор подарков и доставка к ёлке.
-    function startExpress(){
-      running=false; expressMode=true; expressFrame=0; expressJump=0; expressVy=0;
-      expressDistance=0; expressGifts=0; expressCollected=0; expressNearTree=false;
-      expressObstacles=[]; expressGiftX=w+180; expressTreeX=w+Math.max(260,w*.55);
-      expressLast=performance.now();
-      document.getElementById('menu').classList.add('hide');
-      document.getElementById('jump').textContent='ПРЫЖОК / ПОЛОЖИТЬ';
-      document.getElementById('status').textContent='Собирай подарки и доставляй их к ёлке!';
-      syncExpressHud(); requestAnimationFrame(loopExpress);
-    }
-    function syncExpressHud(){
-      document.getElementById('score').textContent=expressDistance;
-      document.getElementById('best').textContent=expressCollected;
-      document.getElementById('speed').textContent='ВАГОН';
-      document.getElementById('coins').textContent=expressGifts;
-    }
-    function expressAction(){
-      if(!expressMode)return;
-      if(expressNearTree){
-        if(expressGifts>0){
-          expressGifts--; expressCollected++; expressNearTree=false;
-          expressTreeX=w+Math.max(260,w*.55);
-          emitSparks(w*.36,h*.5,22,'#facc15');
-          document.getElementById('status').textContent='Подарок под ёлкой! Продолжай собирать остальные.';
-        } else {
-          document.getElementById('status').textContent='Подарков пока нет — подбери 🎁 в вагоне!';
-        }
-      } else if(expressJump<=0){
-        expressVy=620;
-      }
-      syncExpressHud();
-    }
-    document.getElementById('jump').addEventListener('click',expressAction);
-    c.addEventListener('pointerdown',()=>{if(expressMode)expressAction();});
-    function loopExpress(now){
-      if(!expressMode)return;
-      const dt=Math.min(.04,(now-expressLast)/1000); expressLast=now;
-      expressFrame+=dt; expressDistance=Math.floor(expressFrame*12);
-      // Прыжок: персонаж поднимается, затем плавно возвращается на пол.
-      if(expressJump>0 || expressVy>0){
-        expressJump+=expressVy*dt;
-        expressVy-=1550*dt;
-        if(expressJump<=0){expressJump=0;expressVy=0;}
-      }
-      if(expressFrame%1.5<dt)expressObstacles.push({x:w+55});
-      expressObstacles.forEach(o=>o.x-=250*dt);
-      expressObstacles=expressObstacles.filter(o=>o.x>-50);
-      expressGiftX-=225*dt;
-      if(expressGiftX< -30)expressGiftX=w+180;
-      // Подбор подарка при пробегании рядом с ним.
-      if(Math.abs(expressGiftX-w*.25)<24){
-        expressGifts++; expressGiftX=w+180;
-        document.getElementById('status').textContent='Подарок найден! Добеги до ёлки.';
-        syncExpressHud();
-      }
-      // Ёлка подъезжает по вагону к игроку; у неё можно оставить подарок.
-      if(!expressNearTree){
-        expressTreeX-=210*dt;
-        if(expressTreeX<=w*.37){expressTreeX=w*.37;expressNearTree=true;}
-      }
-      for(const o of expressObstacles){
-        if(o.x<w*.25+34 && o.x>w*.25-22 && expressJump<42){
-          expressMode=false; showExpressEnd('Ой! Мопс задел багаж на полу.'); return;
-        }
-      }
-      const g=ctx.createLinearGradient(0,0,0,h);
-      g.addColorStop(0,'#102b49');g.addColorStop(1,'#42627a');
-      ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
-      // Панорамные окна и зимний пейзаж за ними.
-      ctx.fillStyle='#0b2038';ctx.fillRect(0,0,w,h*.2);
-      for(let x=-(expressFrame*65%Math.max(120,w/3));x<w+120;x+=Math.max(120,w/3)){
-        ctx.fillStyle='#7dd3fc';ctx.fillRect(x+12,42,Math.min(86,w/4),68);
-        ctx.fillStyle='#e0f2fe';ctx.fillRect(x+18,48,Math.min(74,w/4-12),56);
-        ctx.fillStyle='#dbeafe';ctx.fillRect(x+20,85,Math.min(70,w/4-16),3);
-      }
-      // Гирлянда.
-      ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.beginPath();
-      ctx.moveTo(0,25);ctx.quadraticCurveTo(w/2,75,w,25);ctx.stroke();
-      for(let i=0;i<Math.ceil(w/30);i++){
-        const colors=['#ef4444','#22c55e','#facc15','#38bdf8'];
-        ctx.fillStyle=colors[i%4];ctx.beginPath();
-        ctx.arc(i*30+10,25+Math.sin(i/w*Math.PI)*28,4,0,Math.PI*2);ctx.fill();
-      }
-      // Пол, стены и кресла вагона.
-      ctx.fillStyle='#8b3c22';ctx.fillRect(0,h*.72,w,h*.28);
-      ctx.fillStyle='#d1d5db';ctx.fillRect(0,h*.68,w,h*.05);
-      for(let x=-(expressFrame*250%180);x<w+180;x+=180){
-        ctx.fillStyle='#1e40af';ctx.fillRect(x+30,h*.38,85,h*.25);
-        ctx.fillStyle='#60a5fa';ctx.fillRect(x+38,h*.4,69,h*.09);
-        ctx.fillStyle='#475569';ctx.fillRect(x+25,h*.62,95,12);
-        ctx.fillStyle='#94a3b8';ctx.fillRect(x+34,h*.64,76,5);
-      }
-      // Препятствия на полу.
-      expressObstacles.forEach(o=>{
-        ctx.fillStyle='#92400e';ctx.fillRect(o.x,h*.61,36,h*.09);
-        ctx.fillStyle='#fbbf24';ctx.fillRect(o.x+5,h*.61+5,26,7);
-      });
-      // Подарок, который нужно подобрать.
-      ctx.font='32px sans-serif';ctx.fillText('🎁',expressGiftX,h*.65);
-      // Ёлка движется к мопсу и останавливается для передачи подарка.
-      const tx=expressTreeX,ty=h*.69;
-      ctx.fillStyle='#854d0e';ctx.fillRect(tx-7,ty-35,14,35);
-      for(let k=0;k<3;k++){
-        ctx.fillStyle=['#166534','#15803d','#16a34a'][k];
-        ctx.beginPath();ctx.moveTo(tx,ty-145+k*38);
-        ctx.lineTo(tx-48+k*9,ty-55+k*34);ctx.lineTo(tx+48-k*9,ty-55+k*34);
-        ctx.closePath();ctx.fill();
-      }
-      ctx.fillStyle='#facc15';ctx.font='24px sans-serif';ctx.fillText('★',tx-12,ty-140);
-      for(let k=0;k<7;k++){
-        ctx.fillStyle=['#ef4444','#facc15','#38bdf8'][k%3];
-        ctx.fillRect(tx-35+(k%3)*24,ty-95+Math.floor(k/3)*28,8,8);
-      }
-      // Бегущий мопс.
-      const py=h*.68-expressJump;
-      ctx.font='54px sans-serif';ctx.fillText('🐶',w*.22,py);
-      ctx.font='bold 14px monospace';ctx.fillStyle='#fff';
-      ctx.fillText('Подарки: '+expressGifts+'   Под ёлкой: '+expressCollected,12,h*.23);
-      if(expressNearTree){
-        ctx.fillStyle='#fef3c7';ctx.fillRect(w*.35,h*.79,w*.62,44);
-        ctx.fillStyle='#7f1d1d';ctx.font='bold 13px monospace';
-        ctx.fillText(expressGifts>0?'ТАПНИ — ПОЛОЖИТЬ ПОДАРОК':'НАЙДИ ПОДАРОК И ВЕРНИСЬ',w*.37,h*.79+27);
-      }
-      // Снег за окнами.
-      for(let i=0;i<30;i++){
-        const fx=(i*83+expressFrame*22)%(w+10);
-        const fy=48+(i*47)%Math.max(80,h*.18);
-        ctx.fillStyle='rgba(255,255,255,.8)';
-        ctx.beginPath();ctx.arc(fx,fy,1.5,0,Math.PI*2);ctx.fill();
-      }
-      syncExpressHud();requestAnimationFrame(loopExpress);
-    }
-    function showExpressEnd(message){
-      document.getElementById('status').textContent=message+' Подарков под ёлкой: '+expressCollected+'.';
-      document.getElementById('play').textContent='Режим 1: По крыше';
-      document.getElementById('menu').classList.remove('hide');
-      document.getElementById('jump').textContent='ПРЫЖОК';
-      document.getElementById('express').textContent='🚂 Играть внутри Сапсана снова';
+    function drawGift3D(m) {
+      // Новогодний подарок вместо обычной монеты!
+      const bob = Math.sin(anim * 5 + m.x * 0.03) * 3;
+      const gx = m.x - 10;
+      const gy = m.y + 10 + bob;
+      drawBox3D(gx, gy, 20, 18, 12, 26, '#dc2626', '#ef4444', '#991b1b', '#0f172a');
+      // Золотая ленточка и бантик
+      drawBox3D(gx + 7, gy, 6, 18.5, 11.5, 26.5, '#facc15', '#fef08a', '#ca8a04');
+      drawBox3D(gx - 1, gy - 14, 22, 4, 11.5, 26.5, '#facc15', '#fef08a', '#ca8a04');
+      drawBox3D(gx + 5, gy - 19, 10, 4, 15, 23, '#fde047', '#ffffff', '#eab308', '#0f172a');
     }
 
     let last = performance.now();
+    function drawInsideTrain(dt) {
+      const wall = ctx.createLinearGradient(0,0,0,h); wall.addColorStop(0,'#172554'); wall.addColorStop(.55,'#334155'); wall.addColorStop(1,'#0f172a');
+      ctx.fillStyle=wall; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='#0f172a'; ctx.fillRect(0,0,w,h*.16);
+      for(let x=30;x<w;x+=105){ctx.fillStyle='#fde68a';ctx.fillRect(x,18,42,7);ctx.fillStyle='rgba(253,230,138,.18)';ctx.fillRect(x-8,25,58,22);}
+      const winY=h*.19, winH=h*.27;
+      for(let x=-((insideDistance*.45)%180);x<w+180;x+=180){ctx.fillStyle='#020617';ctx.fillRect(x+12,winY-5,142,winH+10);const g=ctx.createLinearGradient(0,winY,0,winY+winH);g.addColorStop(0,'#1d4ed8');g.addColorStop(1,'#bfdbfe');ctx.fillStyle=g;ctx.fillRect(x+18,winY,130,winH);ctx.fillStyle='#f8fafc';for(let j=0;j<7;j++)ctx.fillRect(x+24+j*18,winY+35+(j%3)*17,10,3);ctx.fillStyle='#7c2d12';ctx.fillRect(x+12,winY+winH,142,8);}
+      ctx.strokeStyle='#facc15';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,h*.14);ctx.quadraticCurveTo(w*.5,h*.25,w,h*.14);ctx.stroke();
+      for(let x=18;x<w;x+=34){ctx.fillStyle=['#ef4444','#22c55e','#3b82f6','#facc15'][Math.floor(x/34)%4];ctx.beginPath();ctx.arc(x,h*.17+Math.sin(x*.04)*16,4,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#475569';ctx.beginPath();ctx.moveTo(w*.32,h*.47);ctx.lineTo(w*.68,h*.47);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#94a3b8';ctx.lineWidth=3;for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(w*.5+i*8,h*.48);ctx.lineTo(w*.5+i*w*.25,h);ctx.stroke();}
+      for(let side of [-1,1]) for(let i=0;i<3;i++){let y=h*.53+i*h*.15;let x=w*.5+side*(w*.24+i*12);ctx.fillStyle='#991b1b';ctx.fillRect(x-side*42,y,84,48);ctx.fillStyle='#b91c1c';ctx.fillRect(x-side*42,y-22,84,30);}
+      for(const o of insideObstacles){let z=Math.max(.15,1-o.x/Math.max(1,w+120));let x=w*.5+(o.x-w*.5)*z;let y=h*.79+z*38;let size=18+z*30;ctx.fillStyle=o.kind==='suitcase'?'#a16207':'#64748b';ctx.fillRect(x-size/2,y-size,size,size);ctx.fillStyle='#f8fafc';ctx.fillRect(x-size/2,y-size,size,5);}
+      for(const g of insideGifts){let z=Math.max(.15,1-g.x/Math.max(1,w+100));let x=w*.5+(g.x-w*.5)*z;let y=h*.78+z*32;let size=10+z*16;ctx.fillStyle='#dc2626';ctx.fillRect(x-size/2,y-size,size,size);ctx.fillStyle='#facc15';ctx.fillRect(x-2,y-size,4,size);ctx.fillRect(x-size/2,y-size/2-2,size,4);}
+      const py=h*.78-insideJumpY;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(w*.5,h*.83,35,9,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d6a56f';ctx.fillRect(w*.5-23,py-35,46,34);ctx.fillStyle='#3f2a22';ctx.fillRect(w*.5+3,py-50,28,28);ctx.fillStyle='#f8fafc';ctx.fillRect(w*.5+12,py-43,6,6);ctx.fillRect(w*.5+24,py-43,6,6);ctx.fillStyle='#ef4444';ctx.fillRect(w*.5-25,py-38,50,7);ctx.fillStyle='#991b1b';ctx.fillRect(w*.5-13,py-5,10,12);ctx.fillRect(w*.5+8,py-5,10,12);
+      if(insideDistance>1750){let tx=w*.78,ty=h*.58;ctx.fillStyle='#78350f';ctx.fillRect(tx-8,ty+36,16,30);for(let k=0;k<3;k++){ctx.fillStyle=['#166534','#15803d','#16a34a'][k];ctx.beginPath();ctx.moveTo(tx,ty-35+k*24);ctx.lineTo(tx-38+k*5,ty+25+k*18);ctx.lineTo(tx+38-k*5,ty+25+k*18);ctx.closePath();ctx.fill();}ctx.fillStyle='#facc15';ctx.font='28px sans-serif';ctx.fillText('★',tx-13,ty-30);ctx.font='20px sans-serif';ctx.fillText('🎁',tx-40,ty+72);ctx.fillText('🎁',tx+15,ty+72);ctx.fillStyle='#fff';ctx.font='bold 15px monospace';ctx.textAlign='center';ctx.fillText(`ПОДАРКИ ${giftsPlaced}/3`,tx,ty+108);ctx.textAlign='left';}
+      ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<35;i++){let x=(i*83+insideDistance*1.7)%Math.max(1,w),y=(i*47+insideDistance*.5)%Math.max(1,h*.43);ctx.fillRect(x,y,2,2);}
+      ctx.fillStyle='#fff';ctx.font='bold 16px monospace';ctx.textAlign='center';ctx.fillText(insideMessage || 'БЕГИ ПО НОВОГОДНЕМУ САПСАНУ',w/2,h*.09);ctx.font='13px monospace';ctx.fillText('ПРЫЖОК — кнопка снизу · У ЁЛКИ — НАЖМИ, ЧТОБЫ ПОЛОЖИТЬ ПОДАРОК',w/2,h*.13);ctx.textAlign='left';
+    }
+
     function loop(now) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      if (gameMode === 'inside') {
+        if (running) {
+          insideDistance += 250 * dt; score += 12 * dt;
+          insideJumpV += 1500 * dt; insideJumpY = Math.max(0, insideJumpY + insideJumpV * dt); if (insideJumpY===0) insideJumpV=0;
+          insideSpawn -= dt;
+          if (insideSpawn<=0 && insideDistance<2300) { if (insideDistance>1750 || Math.random()<.62) insideGifts.push({x:w+45}); else insideObstacles.push({x:w+50,kind:Math.random()<.5?'suitcase':'box'}); insideSpawn=.85+Math.random()*.55; }
+          insideObstacles.forEach(o=>o.x-=(270+speed*.25)*dt); insideGifts.forEach(g=>g.x-=(270+speed*.25)*dt);
+          const runnerX=w*.5;
+          for(const o of insideObstacles){if(o.x<runnerX+22&&o.x>runnerX-24&&insideJumpY<34){running=false;insideMessage='Столкновение! Попробуй ещё раз.';document.getElementById('status').textContent=insideMessage;document.getElementById('play').textContent='🚂 Повторить заезд';document.getElementById('menu').classList.remove('hide');break;}}
+          insideObstacles=insideObstacles.filter(o=>o.x>-60);
+          insideGifts=insideGifts.filter(g=>{if(Math.abs(g.x-runnerX)<26){giftsCollected++;insideMessage=`🎁 Подарок собран! Всего: ${giftsCollected}`;return false;}return g.x>-50;});
+          if(insideDistance>1750 && giftsPlaced<3) insideMessage=giftsCollected>0?'Подойди к ёлке и нажми 🎁':'Найди подарки по вагону!';
+          document.getElementById('score').textContent=Math.floor(score);document.getElementById('coins').textContent=coins+giftsCollected;
+        }
+        ctx.clearRect(0,0,w,h); drawInsideTrain(dt);
+        for(const sf of snowflakes){sf.y+=sf.vy*dt;if(sf.y>h*.42){sf.y=-4;sf.x=Math.random()*w;}}
+        requestAnimationFrame(loop); return;
+      }
       const ry = roofY(), px = Math.round(w * 0.22);
       const ratio = Math.min(1, (speed - 150) / 2350);
 
@@ -632,7 +701,7 @@
         if (pugY === 0) {
           if (wasAir) {
             const lp = proj(px + 18, ry, 18);
-            emitSparks(lp.x, lp.y, 5, '#e2e8f0');
+            emitSparks(lp.x, lp.y, 5, '#ffffff');
           }
           pugVy = 0;
         }
@@ -674,6 +743,16 @@
         syncHud();
       }
 
+      // Обновление падающего снега (SnowView 85 снежинок)
+      for (let i = 0; i < snowflakes.length; i++) {
+        const sf = snowflakes[i];
+        sf.y += sf.vy * dt;
+        sf.x += (sf.vx - (running ? speed * 0.09 : 0)) * dt;
+        if (sf.y > h) { sf.y = -5; sf.x = Math.random() * w; }
+        if (sf.x < -10) sf.x = w + 5;
+        if (sf.x > w + 10) sf.x = -5;
+      }
+
       sparks.forEach(s => { s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 260 * dt; s.life -= dt; });
       sparks = sparks.filter(s => s.life > 0);
       dust.forEach(d => { d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; });
@@ -686,53 +765,47 @@
         ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
       }
 
+      // Зимнее вечернее новогоднее небо
       const backY = ry - roofDepth() * 0.44;
       const sky = ctx.createLinearGradient(0, 0, 0, backY);
-      sky.addColorStop(0, '#1e3a8a');
-      sky.addColorStop(0.55, '#3b82f6');
-      sky.addColorStop(0.88, '#93c5fd');
-      sky.addColorStop(1, '#fef3c7');
+      sky.addColorStop(0, '#09152b');
+      sky.addColorStop(0.5, '#1e3a8a');
+      sky.addColorStop(0.85, '#3b82f6');
+      sky.addColorStop(1, '#dbeafe');
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, w, h);
 
+      // Зимняя луна и звёзды
       const sx = w - 82, sy = 76;
-      const sunGlow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 92);
-      sunGlow.addColorStop(0, 'rgba(219,234,254,.78)');
-      sunGlow.addColorStop(0.35, 'rgba(191,219,254,.25)');
-      sunGlow.addColorStop(1, 'rgba(191,219,254,0)');
-      ctx.fillStyle = sunGlow;
+      const moonGlow = ctx.createRadialGradient(sx, sy, 8, sx, sy, 92);
+      moonGlow.addColorStop(0, 'rgba(254,249,195,.95)');
+      moonGlow.addColorStop(0.35, 'rgba(186,230,253,.35)');
+      moonGlow.addColorStop(1, 'rgba(186,230,253,0)');
+      ctx.fillStyle = moonGlow;
       ctx.fillRect(sx - 92, sy - 92, 184, 184);
       ctx.fillStyle = '#fef9c3';
       ctx.beginPath();
       ctx.arc(sx, sy, 16, 0, Math.PI * 2);
       ctx.fill();
-      // Новогодняя гирлянда над заснеженным маршрутом
-      ctx.strokeStyle = 'rgba(15,23,42,.8)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(0, 88); ctx.quadraticCurveTo(w*.5, 128, w, 88); ctx.stroke();
-      const bulbs=['#ef4444','#22c55e','#facc15','#38bdf8'];
-      for(let i=0;i<Math.ceil(w/28);i++){
-        const bx=i*28+10, by=88+Math.sin((bx/w)*Math.PI)*40;
-        ctx.fillStyle=bulbs[i%bulbs.length];ctx.shadowColor=bulbs[i%bulbs.length];ctx.shadowBlur=9;
-        ctx.beginPath();ctx.arc(bx,by,3.2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
-      }
 
       clouds.forEach(cl => {
         const cx = ((cl.x - scroll * 0.06) % (w + 220) + (w + 220)) % (w + 220) - 110;
         drawCloud(cx, cl.y, cl.s);
       });
 
-      ctx.fillStyle = '#3b5978';
+      ctx.fillStyle = '#334e68';
       for (let x = -(scroll * 0.12 % 180); x < w + 180; x += 180) {
         ctx.fillRect(x, backY - 128, 120, 128);
         ctx.fillRect(x + 28, backY - 148, 64, 24);
       }
 
-      ctx.fillStyle = '#1b4332';
+      ctx.fillStyle = '#1e3a5f';
       for (let x = -(scroll * 0.22 % 140); x < w + 140; x += 140) {
         ctx.fillRect(x, backY - 104, 92, 104);
         ctx.fillRect(x + 18, backY - 120, 52, 22);
       }
 
+      // Заснеженные ёлки и берёзки на фоне
       for (let x = -(scroll * 0.42 % 120); x < w + 120; x += 120) {
         const birch = Math.abs(Math.round(x)) % 240 < 120;
         if (birch) {
@@ -740,9 +813,9 @@
           ctx.fillRect(x + 22, backY - 62, 8, 62);
           ctx.fillStyle = '#1e293b';
           ctx.fillRect(x + 22, backY - 46, 5, 3);
-          ctx.fillStyle = '#15803d';
+          ctx.fillStyle = '#94a3b8';
           ctx.fillRect(x + 4, backY - 104, 44, 48);
-          ctx.fillStyle = '#4ade80';
+          ctx.fillStyle = '#f8fafc';
           ctx.fillRect(x + 10, backY - 112, 28, 22);
         } else {
           ctx.fillStyle = '#78350f';
@@ -751,8 +824,9 @@
           ctx.fillRect(x, backY - 88, 52, 42);
           ctx.fillStyle = '#166534';
           ctx.fillRect(x + 8, backY - 110, 36, 32);
-          ctx.fillStyle = '#22c55e';
-          ctx.fillRect(x + 15, backY - 124, 22, 20);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x + 15, backY - 124, 22, 16);
+          ctx.fillRect(x + 8, backY - 110, 36, 6);
         }
       }
 
@@ -776,19 +850,19 @@
         ctx.fillStyle = '#64748b';
         ctx.fillRect(x + 2, 84, 3, backY - 84);
         ctx.fillRect(x - 18, 102, 38, 5);
-        ctx.fillStyle = '#0ea5e9';
+        ctx.fillStyle = '#38bdf8';
         ctx.fillRect(x - 12, 107, 5, 5);
       }
 
       drawTrain3D(ry, ratio);
       obstacles.forEach(o => drawObstacle3D(o, ry));
-      coinItems.forEach(m => drawCoin3D(m));
+      coinItems.forEach(m => drawGift3D(m));
 
-      const skin = SKINS.find(s => s.id === activeSkin) || SKINS[0];
+      const skin = ALL_SKINS.find(s => s.id === activeSkin) || ALL_SKINS[0];
       drawPug3D(px, ry + pugY, skin);
 
       dust.forEach(d => {
-        ctx.fillStyle = `rgba(226,232,240,${d.life * 2.2})`;
+        ctx.fillStyle = `rgba(255,255,255,${d.life * 2.5})`;
         ctx.fillRect(d.x, d.y, 5, 5);
       });
 
@@ -806,14 +880,15 @@
         }
       }
 
-      // Падающий снег поверх всей сцены
-      for(let i=0;i<78;i++){
-        const fx=(i*97 + anim*(18+(i%5)*7))%(w+30)-15;
-        const fy=(i*53 + anim*(30+(i%7)*8))%(h+20)-10;
-        const r=1+(i%3)*.55;
-        ctx.fillStyle='rgba(255,255,255,.82)';
-        ctx.beginPath();ctx.arc(fx+Math.sin(anim+i)*5,fy,r,0,Math.PI*2);ctx.fill();
+      // Слой падающего снега поверх сцены
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+      for (let i = 0; i < snowflakes.length; i++) {
+        const sf = snowflakes[i];
+        ctx.beginPath();
+        ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+        ctx.fill();
       }
+
       ctx.restore();
       requestAnimationFrame(loop);
     }
